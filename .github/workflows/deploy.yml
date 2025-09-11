@@ -16,12 +16,12 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan -H 46.173.16.146 >> ~/.ssh/known_hosts
 
-      - name: Setup SSH key (normalize and add to agent)
+      - name: Setup SSH key (from base64 secret)
         shell: bash
         run: |
           mkdir -p ~/.ssh
-          # записываем ключ из секрета и нормализуем окончания строк (убираем CR)
-          echo "${{ secrets.DEPLOY_KEY }}" | sed 's/\r$//' > ~/.ssh/id_ed25519
+          # DEPLOY_KEY_B64 должен содержать base64 приватного ключа (без переносов)
+          echo "${{ secrets.DEPLOY_KEY_B64 }}" | base64 -d > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           eval "$(ssh-agent -s)"
           ssh-add ~/.ssh/id_ed25519
